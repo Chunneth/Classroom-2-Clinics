@@ -1,0 +1,8 @@
+{
+  "name": "clinic-sign-up-classroom-2",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@netlify/blobs": "^11.1.13"
+  }
+}

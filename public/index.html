@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clinic Sign Up Sheet</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm, plain school notice — calm, clear, friendly to parents
+   IDEA: the paper sign-up sheet pinned outside the classroom door
+   PICTURE: the two-week calendar itself, open slots as tear-off tabs
+   COLOUR and TYPE: peach header from the original sheet, yellow note, green "remote"; Figtree
+   LAYOUT: modest title, note strip, calendar grid; stacks to a day list on phones */
+:root{color-scheme:light dark;--bg:light-dark(#fffaf6,#1b1714);--card:light-dark(#fff,#262019);--ink:light-dark(#2a211b,#f4ece6);--mute:light-dark(#76665a,#b8a99c);--line:light-dark(#ecdcd0,#3d332b);--peach:light-dark(#fae2d5,#4a3326);--peachdk:light-dark(#d9825a,#f0a07a);--yel:light-dark(#ffe599,#5a4a17);--grn:light-dark(#d6ead0,#263d22);--grnk:light-dark(#2f6b25,#a9dd9c);--blu:light-dark(#dbe6f5,#22304a);--bluk:light-dark(#2b4f86,#a9c4f0);--off:light-dark(#f1ebe6,#211c18)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--peachdk);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{padding:28px max(4vw,16px) 16px;max-width:1240px;margin:0 auto}
+h1{font-size:clamp(28px,4vw,40px);line-height:1.05;margin:0 0 6px;font-weight:800;text-wrap:balance}
+.sub{margin:0;color:var(--mute)}
+.notes{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.chip{padding:6px 12px;border-radius:8px;font-size:14px;font-weight:600}
+.chip.y{background:var(--yel)}.chip.k{background:var(--card);border:1px solid var(--line);font-weight:400}
+.sw{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin:0 4px 0 8px}
+#status{font-size:14px;color:var(--mute);margin-top:10px;min-height:1.5em}
+</style>
+<style>
+.pick{max-width:760px;margin:0 auto;padding:clamp(40px,8vh,96px) max(4vw,16px) 48px}
+.pick h1{margin-bottom:10px}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:26px}
+.cls{display:flex;flex-direction:column;gap:6px;text-align:left;padding:24px 22px;min-height:150px;border-radius:14px;border:1px solid var(--line);background:var(--card);cursor:pointer;text-decoration:none;color:inherit;border-top:10px solid var(--peach)}
+.cls:hover{border-color:var(--peachdk);border-top-color:var(--peachdk)}
+.cls b{font-size:26px;line-height:1.1}.cls span{color:var(--mute)}.cls em{font-style:normal;margin-top:auto;font-weight:600;color:var(--peachdk)}
+@media(max-width:560px){.cards{grid-template-columns:1fr}}
+.back{display:inline-flex;align-items:center;min-height:44px;color:var(--peachdk);font-weight:600;text-decoration:none;margin-bottom:6px}
+.chip.g{background:var(--grn)}
+[hidden]{display:none!important}
+</style>
+<section class="pick" id="pick">
+  <h1>Clinic Sign Up</h1>
+  <p class="sub">Which classroom is your child in?</p>
+  <div class="cards">
+    <a class="cls" href="#class2"><b>Classroom 2</b><span>January 19 – January 29</span><em>Choose a time →</em></a>
+    <a class="cls" href="#class4"><b>Classroom 4</b><span>February 1 – February 12</span><em>Choose a time →</em></a>
+  </div>
+</section>
+
+<div id="sheet" hidden>
+<header class="top">
+  <a class="back" href="#">← Change classroom</a>
+  <h1 id="title">Clinic Sign Up Sheet</h1>
+  <p class="sub"><span id="range"></span> · Choose an open hour, add your name, and tell us remote or in person.</p>
+  <div class="notes">
+    <span class="chip y">Please indicate remote or in-person</span>
+    <span class="chip y">Maximum of 2 clinics per day</span>
+    <span class="chip g">Wednesdays are remote only</span>
+    <span class="chip k">Key:<span class="sw" style="background:var(--card);border:1px solid var(--line)"></span>Available<span class="sw" style="background:var(--grn)"></span>Remote<span class="sw" style="background:var(--blu)"></span>In person<span class="sw" style="background:var(--off)"></span>Unavailable</span>
+  </div>
+  <div id="status" role="status" aria-live="polite"></div>
+</header>
+
+<style>
+.cal{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px) 40px}
+.wk{margin:18px 0 6px;font-size:14px;font-weight:600;color:var(--mute)}
+.grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.day{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
+.dh{background:var(--peach);padding:10px 12px;display:flex;justify-content:space-between;align-items:baseline;gap:6px}
+.dh b{font-size:17px}.dh span{font-size:13px;white-space:nowrap}
+.day.full .dh span{font-weight:800}
+.day.na{background:var(--off);border-style:dashed}.day.na .dh{background:transparent}
+.ro{display:block;background:var(--grn);color:var(--grnk);font-size:12px;font-weight:700;padding:3px 12px}
+.na p{margin:10px 12px;color:var(--mute);font-size:14px}
+.slots{list-style:none;margin:0;padding:8px;display:grid;gap:6px}
+.slot{border-radius:8px;padding:8px 10px;min-height:52px;display:flex;flex-direction:column;justify-content:center;border:1px solid var(--line)}
+.slot .t{font-size:13px;color:var(--mute);white-space:nowrap}
+.slot.r{background:var(--grn);border-color:transparent}.slot.p{background:var(--blu);border-color:transparent}
+.slot .who{font-weight:600;display:flex;justify-content:space-between;gap:6px;align-items:center}
+.slot .m{font-size:13px;font-weight:600}.slot.r .m{color:var(--grnk)}.slot.p .m{color:var(--bluk)}
+.x{border:0;background:none;cursor:pointer;width:32px;height:32px;margin:-6px -6px -6px 0;border-radius:6px;color:var(--mute);font-size:18px;flex:none}
+.x:hover{background:light-dark(#0001,#fff1)}
+.open{cursor:pointer;background:var(--card);text-align:left;border:1px dashed var(--peachdk);min-height:52px}
+.open:hover{background:var(--peach)}
+.open .go{font-weight:600;color:var(--peachdk)}
+.closed{background:var(--off);border-color:transparent;color:var(--mute)}
+@media(max-width:860px){.grid{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.grid{grid-template-columns:1fr}.day.na{display:none}}
+</style>
+<main class="cal" id="cal"></main>
+</div>
+<button id="paused" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);min-height:44px;padding:0 18px;border-radius:999px;border:0;background:var(--ink);color:var(--bg);font-weight:600;cursor:pointer;box-shadow:0 6px 20px #0003;max-width:calc(100vw - 24px)">Paused — tap to see the latest sign-ups</button>
+
+<style>
+dialog{border:0;border-radius:14px;padding:0;width:min(440px,calc(100vw - 24px));background:var(--card);color:var(--ink);box-shadow:0 20px 60px #0005}
+dialog::backdrop{background:#0006}
+form{padding:22px;display:grid;gap:14px}
+form h2{margin:0;font-size:22px;line-height:1.15}
+label.f{display:grid;gap:4px;font-weight:600;font-size:15px}
+input[type=text]{height:46px;border:1px solid var(--line);border-radius:8px;padding:0 12px;background:var(--bg);font-size:16px}
+select{height:46px;border:1px solid var(--line);border-radius:8px;padding:0 10px;background:var(--bg);font:inherit;color:inherit;font-size:16px}
+fieldset{border:0;padding:0;margin:0;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+legend{font-weight:600;font-size:15px;margin-bottom:4px}
+.opt{display:flex;align-items:center;gap:8px;min-height:46px;border:1px solid var(--line);border-radius:8px;padding:0 12px;cursor:pointer}
+.opt:has(input:disabled){opacity:.45;cursor:not-allowed;text-decoration:line-through}
+.opt:has(input:checked){border-color:var(--peachdk);background:var(--peach)}
+.row{display:flex;gap:8px;justify-content:flex-end}
+.btn{min-height:44px;padding:0 18px;border-radius:8px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-weight:600}
+.btn.pri{background:var(--peachdk);border-color:var(--peachdk);color:#fff}
+.err{color:#c0392b;font-size:14px;margin:0;min-height:1.2em}
+</style>
+<dialog id="dlg">
+  <form id="frm" method="dialog">
+    <h2 id="dt">Sign up</h2>
+    <label class="f">Time
+      <select id="ftime"></select>
+    </label>
+    <label class="f">Your name (or your child's initials)
+      <input type="text" id="fname" autocomplete="name" maxlength="40" required>
+    </label>
+    <fieldset>
+      <legend>Remote or in person?</legend>
+      <label class="opt"><input type="radio" name="mode" value="Remote" required> Remote</label>
+      <label class="opt"><input type="radio" name="mode" value="In person"> In person</label>
+    </fieldset>
+    <p id="fwed" hidden style="margin:0;padding:10px 12px;border-radius:8px;background:var(--grn);color:var(--grnk);font-weight:600;font-size:14px">Wednesday clinics are remote only (work-from-home day).</p>
+    <p class="err" id="ferr"></p>
+    <div class="row"><button type="button" class="btn" id="fcancel">Cancel</button><button type="submit" class="btn pri" id="fsave">Sign up</button></div>
+  </form>
+</dialog>
+
+<dialog id="cdlg">
+  <form id="cfrm" method="dialog">
+    <h2>Remove this sign-up?</h2>
+    <p id="ctext" style="margin:0"></p>
+    <div class="row"><button type="button" class="btn" id="cno">Keep it</button><button type="submit" class="btn pri">Remove</button></div>
+  </form>
+</dialog>
+
+<script src="app.js"></script>
+</body>
+</html>
